@@ -11,7 +11,8 @@ except FileNotFoundError:
     ign = []
 notes = {}
 for root, ds, fs in os.walk(R):
-    ds[:] = [d for d in ds if not d.startswith(".")]
+    # copies et retraits (journal.py sauvegarde dans _backup/) : hors graphe, même sans .obsidian/app.json
+    ds[:] = [d for d in ds if not d.startswith(".") and d not in ("_backup", "_corbeille", "_archives", "node_modules")]
     for f in fs:
         if f.endswith(".md"):
             rel = os.path.relpath(os.path.join(root, f), R).replace("\\", "/")

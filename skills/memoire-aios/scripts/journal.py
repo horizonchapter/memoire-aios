@@ -101,6 +101,7 @@ def verrou(p, attente=15, abandon=30):
 def modifier(p, racine, transformer):
     """Lit, transforme, sauvegarde puis remplace le fichier de façon atomique. Renvoie (message, nul, sauvegarde)."""
     p = os.path.abspath(p)
+    os.makedirs(os.path.dirname(p), exist_ok=True)  # le verrou se crée à côté du fichier : dossier d'abord
     with verrou(p):
         texte, enc, nul = lire(p)
         nouveau, msg = transformer(texte)
@@ -182,8 +183,8 @@ def maj_journal(texte, date, projet, ligne):
 
 def ajout_decision(texte, d):
     fin = fin_de_ligne(texte)
-    if not texte:
-        texte = f"# Décisions{fin}"
+    if not texte:  # fichier neuf : lien parent tout de suite, sinon note isolée dans le graphe
+        texte = f"# Décisions{fin}{fin}---{fin}↑ [[CLAUDE]]{fin}"
     L = texte.splitlines(keepends=True)
     pos = pied(L)
     inserer(L, pos, d, fin)
@@ -278,6 +279,9 @@ def selftest():
         modifier(gen, d, lambda x: ajout_decision(x, "2026-01-05 — h — i"))
         b = open(gen, "rb").read()
         assert b.startswith(b"\xef\xbb\xbf") and b.decode("utf-8-sig").splitlines()[1] == "2026-01-05 — h — i", b
+        neuf = os.path.join(d, "projet", "DECISIONS.md")  # banc 20/11 : DECISIONS.md neuf créé sans lien parent
+        modifier(neuf, d, lambda x: ajout_decision(x, "2026-01-06 — j — k"))
+        assert open(neuf, encoding="utf-8").read().splitlines() == ["# Décisions", "2026-01-06 — j — k", "", "---", "↑ [[CLAUDE]]"], open(neuf, encoding="utf-8").read()
         idx = os.path.join(d, "INDEX.md")
         open(idx, "w", encoding="utf-8").write("> Tableau. Mis à jour : 2026-01-01.\n")
         modifier(idx, d, lambda x: maj_index(x, "2026-02-02"))

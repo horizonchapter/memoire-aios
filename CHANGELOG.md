@@ -1,4 +1,7 @@
 # Changelog
+## 2.3.1 (2026-11-28)
+- `verifier_liens.py` : `_backup`, `_corbeille`, `_archives` et `node_modules` restent hors du graphe même sans `.obsidian/app.json` (les sauvegardes de `journal.py` comptaient comme notes isolées).
+- `journal.py` : un DECISIONS.md neuf est créé avec son lien parent `↑ [[CLAUDE]]` ; le dossier est créé avant le verrou (plantait sur un projet neuf). Auto-test ajouté.
 ## 2.3.0 (2026-11-19)
 - Première question du skill : mode **débutant** ou **avancé**. Le mode avancé reste le comportement précédent.
 - Mode débutant : un petit coffre (Accueil, Moi en 6 fiches, thèmes, Notes en vrac, Plus tard, Archives, Journal), une question à la fois, vocabulaire simple. Marche dans Cowork, sans Python ni Obsidian : les notes sont créées directement avec l'outil d'écriture de fichiers. Pas d'agents, pas de Git, pas de mods.
